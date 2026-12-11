@@ -6,3 +6,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .coverage
+
+# local databases
+*.db
+*.sqlite3

@@ -1,0 +1,481 @@
+{
+  "info": {
+    "name": "PaySplit API",
+    "description": "PaySplit — automatic salary splitting API.\n\n1. Set {{base_url}} (default http://localhost:8000).\n2. Run Auth > Register, copy dev_verification_token, run Auth > Verify Email.\n3. Sign In — the access token is saved automatically.\n4. Complete Profile, KYC, then create wallets/beneficiaries/rules.\n5. Splits > Simulate Pay-in triggers the automatic split.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "wallet_id", "value": "" },
+    { "key": "beneficiary_id", "value": "" },
+    { "key": "rule_id", "value": "" },
+    { "key": "execution_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health check",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const body = pm.response.json();",
+            "if (body.dev_verification_token) pm.environment.set('dev_verification_token', body.dev_verification_token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/register",
+            "body": { "mode": "raw", "raw": "{\n  \"first_name\": \"Adaeze\",\n  \"last_name\": \"Okafor\",\n  \"email\": \"adaeze@example.com\",\n  \"password\": \"Str0ngP@ss!\",\n  \"confirm_password\": \"Str0ngP@ss!\"\n}" }
+          }
+        },
+        {
+          "name": "Verify Email",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/verify-email",
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"{{dev_verification_token}}\"\n}" }
+          }
+        },
+        {
+          "name": "Sign In",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const body = pm.response.json();",
+            "pm.environment.set('access_token', body.access_token);",
+            "pm.environment.set('refresh_token', body.refresh_token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"adaeze@example.com\",\n  \"password\": \"Str0ngP@ss!\"\n}" }
+          }
+        },
+        {
+          "name": "Refresh (rotating)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const body = pm.response.json();",
+            "pm.environment.set('access_token', body.access_token);",
+            "pm.environment.set('refresh_token', body.refresh_token);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/refresh",
+            "body": { "mode": "raw", "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}" }
+          }
+        },
+        {
+          "name": "Get my profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/auth/me"
+          }
+        },
+        {
+          "name": "Complete profile (country/phone/salary day)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/auth/me",
+            "body": { "mode": "raw", "raw": "{\n  \"country_code\": \"NG\",\n  \"phone_number\": \"+2348012345678\",\n  \"expected_salary_day\": 28\n}" }
+          }
+        },
+        {
+          "name": "Forgot password",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/forgot-password",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"adaeze@example.com\"\n}" }
+          }
+        },
+        {
+          "name": "Reset password (token from email/notification)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/auth/reset-password",
+            "body": { "mode": "raw", "raw": "{\n  \"token\": \"<reset-token>\",\n  \"new_password\": \"N3wStr0ng!\",\n  \"confirm_password\": \"N3wStr0ng!\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "KYC",
+      "item": [
+        {
+          "name": "KYC status",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/kyc/status"
+          }
+        },
+        {
+          "name": "Submit KYC (NIN) — provisions salary account on approval",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/kyc/verify",
+            "body": { "mode": "raw", "raw": "{\n  \"identifier_type\": \"nin\",\n  \"identifier\": \"12345678901\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallets",
+      "item": [
+        {
+          "name": "Create wallet",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.environment.set('wallet_id', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/wallets/",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Savings\",\n  \"category\": \"Savings\",\n  \"target_amount_kobo\": 1200000000\n}" }
+          }
+        },
+        {
+          "name": "List wallets",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/wallets/"
+          }
+        },
+        {
+          "name": "Get wallet",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/wallets/{{wallet_id}}"
+          }
+        },
+        {
+          "name": "Update wallet",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/wallets/{{wallet_id}}",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Emergency Savings\",\n  \"target_amount_kobo\": 2000000000\n}" }
+          }
+        },
+        {
+          "name": "Move wallet funds back to salary account",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/wallets/{{wallet_id}}/transfer-to-salary",
+            "body": { "mode": "raw", "raw": "{\n  \"amount_kobo\": 5000000,\n  \"idempotency_key\": \"move-back-001\"\n}" }
+          }
+        },
+        {
+          "name": "Delete wallet",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/wallets/{{wallet_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Beneficiaries",
+      "item": [
+        {
+          "name": "Create beneficiary",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.environment.set('beneficiary_id', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/beneficiaries/",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Mum\",\n  \"category\": \"Family\",\n  \"bank_name\": \"GTBank\",\n  \"bank_code\": \"058\",\n  \"account_number\": \"0123456789\"\n}" }
+          }
+        },
+        {
+          "name": "List beneficiaries",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/beneficiaries/"
+          }
+        },
+        {
+          "name": "Update beneficiary",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/beneficiaries/{{beneficiary_id}}",
+            "body": { "mode": "raw", "raw": "{\n  \"narration\": \"Monthly allowance\"\n}" }
+          }
+        },
+        {
+          "name": "Delete beneficiary",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/beneficiaries/{{beneficiary_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Split Rules",
+      "item": [
+        {
+          "name": "Create percentage rule (wallet)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "pm.environment.set('rule_id', pm.response.json().id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/split-rules/",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Save 20%\",\n  \"rule_type\": \"percentage\",\n  \"percentage\": 20,\n  \"wallet_id\": {{wallet_id}},\n  \"priority\": 1,\n  \"status\": \"active\"\n}" }
+          }
+        },
+        {
+          "name": "Create fixed rule (beneficiary)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/split-rules/",
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Mum allowance\",\n  \"rule_type\": \"fixed\",\n  \"amount_kobo\": 10000000,\n  \"beneficiary_id\": {{beneficiary_id}},\n  \"priority\": 2,\n  \"status\": \"active\"\n}" }
+          }
+        },
+        {
+          "name": "List rules",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/split-rules/"
+          }
+        },
+        {
+          "name": "Update rule (pause/resume/edit)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/split-rules/{{rule_id}}",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"paused\"\n}" }
+          }
+        },
+        {
+          "name": "Delete rule",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/split-rules/{{rule_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Splits",
+      "item": [
+        {
+          "name": "Preview split (calculate)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/splits/calculate",
+            "body": { "mode": "raw", "raw": "{\n  \"salary_kobo\": 60000000\n}" }
+          }
+        },
+        {
+          "name": "Simulate salary pay-in (sandbox; auto-splits)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const body = pm.response.json();",
+            "if (body.execution_id) pm.environment.set('execution_id', body.execution_id);"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/splits/simulate-payin",
+            "body": { "mode": "raw", "raw": "{\n  \"salary_kobo\": 60000000\n}" }
+          }
+        },
+        {
+          "name": "Manual Run Now (idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{base_url}}/splits/execute",
+            "body": { "mode": "raw", "raw": "{\n  \"idempotency_key\": \"run-now-001\"\n}" }
+          }
+        },
+        {
+          "name": "List executions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/splits/executions"
+          }
+        },
+        {
+          "name": "Get execution",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/splits/executions/{{execution_id}}"
+          }
+        },
+        {
+          "name": "Reconcile execution (pending transfers)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/splits/executions/{{execution_id}}/reconcile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions & Documents",
+      "item": [
+        {
+          "name": "Transaction history (filters: type/status/date)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": {
+              "raw": "{{base_url}}/transactions/?page=1&page_size=20",
+              "host": ["{{base_url}}"],
+              "path": ["transactions", ""],
+              "query": [
+                { "key": "transaction_type", "value": "wallet_allocation", "disabled": true },
+                { "key": "txn_status", "value": "successful", "disabled": true },
+                { "key": "start_date", "value": "2026-01-01", "disabled": true },
+                { "key": "end_date", "value": "2026-12-31", "disabled": true }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Transaction detail",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/transactions/1"
+          }
+        },
+        {
+          "name": "Download receipt",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/transactions/1/receipt"
+          }
+        },
+        {
+          "name": "Statement CSV",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/transactions/statement.csv"
+          }
+        },
+        {
+          "name": "Statement PDF",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/transactions/statement.pdf"
+          }
+        },
+        {
+          "name": "Dashboard summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/dashboard"
+          }
+        },
+        {
+          "name": "Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": "{{base_url}}/notifications/"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks (provider)",
+      "item": [
+        {
+          "name": "Paystack webhook (signature-verified)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "x-paystack-signature", "value": "<hmac-sha512-of-raw-body>" }
+            ],
+            "url": "{{base_url}}/webhooks/paystack",
+            "body": { "mode": "raw", "raw": "{\n  \"event\": \"charge.success\",\n  \"data\": {\n    \"reference\": \"PSV_abc123\",\n    \"amount\": 60000000,\n    \"status\": \"success\"\n  }\n}" }
+          }
+        }
+      ]
+    }
+  ]
+}

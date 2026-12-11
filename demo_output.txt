@@ -1,0 +1,193 @@
+/usr/local/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+INFO:paysplit:PaySplit API started environment=development paystack=sandbox dojah=sandbox smtp=sandbox
+INFO:paysplit.notifications:email (sandbox, not sent) to=adaeze@demo.ng subject=[PaySplit] Welcome to PaySplit
+INFO:paysplit.audit:audit action=user.registered user_id=1 admin_id=None resource=None:None
+INFO:httpx:HTTP Request: POST http://testserver/auth/register "HTTP/1.1 201 Created"
+INFO:paysplit.notifications:email (sandbox, not sent) to=adaeze@demo.ng subject=[PaySplit] Email verified
+INFO:httpx:HTTP Request: POST http://testserver/auth/verify-email "HTTP/1.1 200 OK"
+INFO:paysplit.audit:audit action=auth.login user_id=1 admin_id=None resource=None:None
+INFO:httpx:HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+INFO:paysplit.audit:audit action=profile.updated user_id=1 admin_id=None resource=None:None
+INFO:httpx:HTTP Request: PATCH http://testserver/auth/me "HTTP/1.1 200 OK"
+INFO:paysplit.accounts:salary account provisioned user_id=1 provider=sandbox
+INFO:paysplit.notifications:email (sandbox, not sent) to=adaeze@demo.ng subject=[PaySplit] Identity verified
+INFO:paysplit.audit:audit action=kyc.approved user_id=1 admin_id=None resource=None:None
+INFO:httpx:HTTP Request: POST http://testserver/kyc/verify "HTTP/1.1 200 OK"
+INFO:httpx:HTTP Request: GET http://testserver/auth/me "HTTP/1.1 200 OK"
+INFO:paysplit.audit:audit action=wallet.created user_id=1 admin_id=None resource=wallet:1
+INFO:httpx:HTTP Request: POST http://testserver/wallets/ "HTTP/1.1 201 Created"
+INFO:paysplit.audit:audit action=wallet.created user_id=1 admin_id=None resource=wallet:2
+INFO:httpx:HTTP Request: POST http://testserver/wallets/ "HTTP/1.1 201 Created"
+INFO:paysplit.audit:audit action=beneficiary.created user_id=1 admin_id=None resource=beneficiary:1
+INFO:httpx:HTTP Request: POST http://testserver/beneficiaries/ "HTTP/1.1 201 Created"
+INFO:paysplit.audit:audit action=split_rule.created user_id=1 admin_id=None resource=split_rule:1
+INFO:httpx:HTTP Request: POST http://testserver/split-rules/ "HTTP/1.1 201 Created"
+INFO:paysplit.audit:audit action=split_rule.created user_id=1 admin_id=None resource=split_rule:2
+INFO:httpx:HTTP Request: POST http://testserver/split-rules/ "HTTP/1.1 201 Created"
+INFO:paysplit.audit:audit action=split_rule.created user_id=1 admin_id=None resource=split_rule:3
+INFO:httpx:HTTP Request: POST http://testserver/split-rules/ "HTTP/1.1 201 Created"
+INFO:httpx:HTTP Request: POST http://testserver/splits/calculate "HTTP/1.1 200 OK"
+INFO:paysplit.notifications:email (sandbox, not sent) to=adaeze@demo.ng subject=[PaySplit] Salary received
+INFO:paysplit.notifications:email (sandbox, not sent) to=adaeze@demo.ng subject=[PaySplit] Transfer completed
+INFO:paysplit.notifications:email (sandbox, not sent) to=adaeze@demo.ng subject=[PaySplit] Salary split completed
+INFO:paysplit.engine:split executed execution=SPL-54e40cf9dcb64e3a83380c63e794f319 user_id=1 status=successful allocated=37000000 remaining=23000000
+INFO:httpx:HTTP Request: POST http://testserver/splits/simulate-payin "HTTP/1.1 200 OK"
+INFO:httpx:HTTP Request: GET http://testserver/splits/executions/1 "HTTP/1.1 200 OK"
+INFO:httpx:HTTP Request: GET http://testserver/auth/me "HTTP/1.1 200 OK"
+INFO:httpx:HTTP Request: GET http://testserver/wallets/1 "HTTP/1.1 200 OK"
+INFO:paysplit.notifications:email (sandbox, not sent) to=adaeze@demo.ng subject=[PaySplit] Salary split completed
+INFO:paysplit.engine:split executed execution=SPL-c122fef609df42f28a4076a6139909c6 user_id=1 status=partially_completed allocated=19600000 remaining=3400000
+INFO:paysplit.audit:audit action=split.executed_manual user_id=1 admin_id=None resource=split_execution:2
+INFO:httpx:HTTP Request: POST http://testserver/splits/execute "HTTP/1.1 200 OK"
+INFO:paysplit.audit:audit action=split.executed_manual user_id=1 admin_id=None resource=split_execution:2
+INFO:httpx:HTTP Request: POST http://testserver/splits/execute "HTTP/1.1 200 OK"
+INFO:httpx:HTTP Request: GET http://testserver/transactions/ "HTTP/1.1 200 OK"
+INFO:httpx:HTTP Request: GET http://testserver/transactions/6/receipt "HTTP/1.1 200 OK"
+INFO:httpx:HTTP Request: GET http://testserver/transactions/statement.csv "HTTP/1.1 200 OK"
+INFO:httpx:HTTP Request: GET http://testserver/transactions/statement.pdf "HTTP/1.1 200 OK"
+INFO:httpx:HTTP Request: GET http://testserver/notifications/ "HTTP/1.1 200 OK"
+INFO:httpx:HTTP Request: GET http://testserver/wallets/ "HTTP/1.1 401 Unauthorized"
+INFO:paysplit.notifications:email (sandbox, not sent) to=eve@demo.ng subject=[PaySplit] Welcome to PaySplit
+INFO:paysplit.audit:audit action=user.registered user_id=2 admin_id=None resource=None:None
+INFO:httpx:HTTP Request: POST http://testserver/auth/register "HTTP/1.1 201 Created"
+INFO:paysplit.audit:audit action=auth.login user_id=2 admin_id=None resource=None:None
+INFO:httpx:HTTP Request: POST http://testserver/auth/login "HTTP/1.1 200 OK"
+INFO:httpx:HTTP Request: GET http://testserver/wallets/1 "HTTP/1.1 403 Forbidden"
+========================================================================
+PaySplit — automatic salary splitting. End-to-end demo.
+========================================================================
+
+
+[1;36m==>[0m Signup — POST /auth/register
+    {
+  "message": "Registration successful. Please verify your email to continue.",
+  "user_id": 1,
+  "email": "adaeze@demo.ng"
+}
+    [1;32mOK[0m verification token issued (delivered by email in prod)
+
+
+[1;36m==>[0m Email verification — POST /auth/verify-email
+    {
+  "message": "Email verified successfully"
+}
+
+
+[1;36m==>[0m Sign in — POST /auth/login
+    {
+  "token_type": "bearer",
+  "expires_in_minutes": 15
+}
+    [1;32mOK[0m JWT access + rotating refresh token issued
+
+
+[1;36m==>[0m Profile — PATCH /auth/me
+    {
+  "country_code": "NG",
+  "phone_number": "+2348012345678",
+  "expected_salary_day": 28
+}
+
+
+[1;36m==>[0m KYC — POST /kyc/verify
+    {
+  "kyc_status": "approved",
+  "kyc_tier": 1,
+  "message": "Identity verification approved"
+}
+
+
+[1;36m==>[0m Dedicated salary account (provisioned at KYC approval)
+    bank=PaySplit MFB (Sandbox)  account=11178938232  status=active
+    [1;32mOK[0m pay-ins to this account trigger the automatic split
+
+
+[1;36m==>[0m Wallets — POST /wallets/
+    [1;32mOK[0m created: Savings (target NGN 12,000,000.00), Rent Fund
+
+
+[1;36m==>[0m Beneficiary — POST /beneficiaries/
+    {
+  "name": "Mum",
+  "category": "Family",
+  "bank_name": "GTBank",
+  "account_number_masked": "****6789"
+}
+    [1;32mOK[0m account number stored encrypted, masked in responses
+
+
+[1;36m==>[0m Split rules — POST /split-rules/
+    priority 1: Save 20% (percentage) -> [1;32mOK[0m
+    priority 2: Rent (fixed) -> [1;32mOK[0m
+    priority 3: Mum allowance (fixed) -> [1;32mOK[0m
+
+
+[1;36m==>[0m Preview — POST /splits/calculate (salary NGN 600,000)
+    {
+  "total_requested_kobo": 37000000,
+  "remaining_if_all_funded_kobo": 23000000
+}
+
+
+[1;36m==>[0m Salary pay-in (sandbox) — auto split triggered
+    {
+  "message": "Simulated salary pay-in recorded and split executed"
+}
+
+
+[1;36m==>[0m Execution result
+    {
+  "reference": "SPL-54e40cf9dcb64e3a83380c63e794f319",
+  "trigger_type": "automatic",
+  "status": "successful",
+  "salary_amount_kobo": 60000000,
+  "total_wallet_kobo": 27000000,
+  "total_beneficiary_kobo": 10000000,
+  "remaining_kobo": 23000000
+}
+    [successful] Save 20%: NGN 120,000.00
+    [successful] Rent: NGN 150,000.00
+    [successful] Mum allowance: NGN 100,000.00
+
+
+[1;36m==>[0m Money reconciliation
+    salary in      : NGN 600,000.00
+    to wallets     : NGN 270,000.00
+    to beneficiary : NGN 100,000.00
+    remaining      : NGN 230,000.00
+    [1;32mOK[0m allocated + remaining == salary (to the kobo)
+    ledger: debits NGN 970,000.00 == credits NGN 970,000.00 -> [1;32mOK[0m balanced
+    salary balance : NGN 230,000.00
+    Savings wallet : NGN 120,000.00 (1.0% of target)
+
+
+[1;36m==>[0m Manual Run Now with idempotency key (retry-safe)
+    first  -> execution 2, allocated NGN 196,000.00
+    retry  -> execution 2 (same), allocated NGN 196,000.00
+    [1;32mOK[0m retry returned the original execution; no double allocation
+
+
+[1;36m==>[0m Transaction history — GET /transactions/ (6 records)
+    TXN-ed3c3af68ddf4ae1a91dd3fcc39ade82  wallet_allocation      successful NGN 150,000.00
+    TXN-6261d3397e874158a8d9437196de59ce  wallet_allocation      successful NGN 46,000.00
+    TXN-3e677ed9c3f9474faaa94ae2ed96bc01  beneficiary_transfer   successful NGN 100,000.00
+    TXN-44fcf90d631f41b4aa54ec2deaec5df3  wallet_allocation      successful NGN 150,000.00
+    receipt=[1;32mOK[0m (200)  statement.csv=[1;32mOK[0m (200, text/csv; charset=utf-8)  statement.pdf=[1;32mOK[0m (200, application/pdf)
+
+
+[1;36m==>[0m Notifications (7) — in-app + transactional email
+    [split_summary] Salary split completed
+    [split_summary] Salary split completed
+    [disbursement_receipt] Transfer completed
+    [salary_received] Salary received
+    [kyc_result] Identity verified
+
+
+[1;36m==>[0m Security checks
+    GET /wallets/ without token -> 401 (401) [1;32mOK[0m
+    GET /wallets/1 as another user -> 403 (404) [1;32mOK[0m
+
+========================================================================
+Demo complete. Full API docs: /docs  |  OpenAPI: /openapi.json
+========================================================================
