@@ -26,3 +26,12 @@ filterwarnings = [
     "ignore::DeprecationWarning:starlette.*",
     "ignore:.*Can't sort tables for DROP.*:sqlalchemy.exc.SAWarning",
 ]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+exclude = ["tests*", "postman*", "migrations*"]
