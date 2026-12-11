@@ -40,7 +40,13 @@ class SplitExecution(Base):
     )
     remaining_kobo: Mapped[int] = mapped_column(BigInteger, default=0, nullable=False)
     source_transaction_id: Mapped[int | None] = mapped_column(
-        ForeignKey("transactions.id", ondelete="SET NULL"), nullable=True
+        ForeignKey(
+            "transactions.id",
+            ondelete="SET NULL",
+            name="fk_split_execution_source_transaction",
+            use_alter=True,  # breaks the transactions <-> split_executions cycle
+        ),
+        nullable=True,
     )
     idempotency_key: Mapped[str | None] = mapped_column(
         String(255), unique=True, nullable=True

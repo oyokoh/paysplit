@@ -54,7 +54,13 @@ class Transaction(Base):
         ForeignKey("split_rules.id", ondelete="SET NULL"), nullable=True
     )
     split_execution_id: Mapped[int | None] = mapped_column(
-        ForeignKey("split_executions.id", ondelete="SET NULL"), nullable=True
+        ForeignKey(
+            "split_executions.id",
+            ondelete="SET NULL",
+            name="fk_transaction_split_execution",
+            use_alter=True,  # breaks the transactions <-> split_executions cycle
+        ),
+        nullable=True,
     )
     balance_before_kobo: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
     balance_after_kobo: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
